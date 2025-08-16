@@ -1,0 +1,81 @@
+# Spring Boot 应用配置（MyBatis + Logback）
+spring:
+  # 应用名称
+  application:
+    name: demo-application  # 替换为你的应用名称
+
+  # 数据源配置 (使用HikariCP连接池)
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver  # MySQL驱动
+    url: jdbc:mysql://localhost:3306/demo?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root  # 数据库用户名
+    password: root123456  # 数据库密码
+    hikari:
+      maximum-pool-size: 10  # 最大连接池大小
+      minimum-idle: 5  # 最小空闲连接数
+      idle-timeout: 300000  # 空闲连接超时时间(毫秒)
+      connection-timeout: 20000  # 连接超时时间(毫秒)
+
+  # 国际化配置
+  messages:
+    basename: i18n/messages  # 国际化资源文件路径
+    encoding: UTF-8  # 编码格式
+
+# MyBatis 配置
+mybatis:
+  mapper-locations: classpath:mapper/**/*.xml  # MyBatis映射文件位置
+  type-aliases-package: com.example.demo.entity  # 实体类包路径
+  configuration:
+    map-underscore-to-camel-case: true  # 开启下划线转驼峰命名
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl  # 使用SLF4J日志（适配Logback）
+    call-setters-on-nulls: true  # 允许在返回null时调用setter方法
+    cache-enabled: true  # 开启二级缓存
+
+  # RabbitMQ 配置
+  rabbitmq:
+    host: localhost  # RabbitMQ服务器地址
+    port: 5672       # 端口号，默认5672
+    username: admin  # 用户名，默认guest
+    password: 123456  # 密码，默认guest
+    virtual-host: /  # 虚拟主机，默认/
+    # 连接超时时间（毫秒）
+    connection-timeout: 15000
+    # 生产者确认配置
+    publisher-confirm-type: correlated
+    # 生产者返回配置
+    publisher-returns: true
+    # 消费者配置
+    listener:
+      simple:
+        #concurrency: 3               # 最小消费者数量
+        #max-concurrency: 10          # 最大消费者数量
+        prefetch: 1                  # 每次从队列中取多少条消息处理
+        acknowledge-mode: auto       # 确认模式，auto-自动确认，manual-手动确认
+        #default-requeue-rejected: false  # 被拒绝的消息是否重新入队
+
+# 服务器配置
+server:
+  port: 8095  # 应用端口号
+  servlet:
+    context-path: /  # 应用上下文路径
+  tomcat:
+    uri-encoding: UTF-8  # Tomcat编码
+    max-threads: 200  # 最大线程数
+    min-spare-threads: 10  # 最小空闲线程数
+
+# Logback 日志配置
+logging:
+  config: classpath:logback-spring.xml  # 指定Logback配置文件位置
+  level:
+    root: INFO  # 根日志级别
+    com.example.demo: DEBUG  # 自定义包日志级别
+    org.springframework.web: INFO  # Spring Web日志级别
+    org.mybatis: DEBUG  # MyBatis日志级别
+    com.baomidou.mybatisplus: DEBUG  # 如果使用MyBatis-Plus，开启其日志
+
+# 自定义配置
+app:
+  version: 1.0.0  # 应用版本号
+  upload:
+    path: /var/upload/  # 文件上传路径
+    max-size: 10MB  # 最大上传文件大小
